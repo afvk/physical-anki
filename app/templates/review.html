@@ -87,7 +87,7 @@
                    class="btn btn-danger btn-lg w-100 answer-btn">
                     <i class="bi bi-arrow-clockwise"></i>
                     <div class="btn-title">Reset</div>
-                    <small class="btn-subtitle">Start over (1 day)</small>
+                    <small class="btn-subtitle">Start over ({{ sr_config.reset }} day)</small>
                 </a>
             </div>
             <div class="col-md-6 col-12">
@@ -95,7 +95,7 @@
                    class="btn btn-warning btn-lg w-100 answer-btn">
                     <i class="bi bi-exclamation-triangle"></i>
                     <div class="btn-title">Hard</div>
-                    <small class="btn-subtitle">Need more practice (×0.7)</small>
+                    <small class="btn-subtitle">Need more practice (×{{ "%.1f"|format(sr_config.hard) }})</small>
                 </a>
             </div>
             <div class="col-md-6 col-12">
@@ -111,7 +111,7 @@
                    class="btn btn-success btn-lg w-100 answer-btn">
                     <i class="bi bi-check-circle-fill"></i>
                     <div class="btn-title">Easy</div>
-                    <small class="btn-subtitle">Mastered it (×1.3)</small>
+                    <small class="btn-subtitle">Mastered it (×{{ "%.1f"|format(sr_config.easy) }})</small>
                 </a>
             </div>
         </div>

@@ -1,7 +1,8 @@
 import pytest
 from datetime import datetime, timedelta
-from exercise_app.app import create_app, db
-from exercise_app.app.models import Skill, Exercise, ReviewSession
+from app import create_app, db
+from app.models import Skill, Exercise, ReviewSession
+from app.spaced_repetition_config import SpacedRepetitionConfig
 
 @pytest.fixture
 def app():
@@ -19,27 +20,18 @@ def client(app):
     return app.test_client()
 
 @pytest.fixture
-def sample_skill(app):
+def sample_skill():
     """Create a sample skill for testing."""
-    with app.app_context():
-        skill = Skill(name='Guitar', description='Learning guitar basics')
-        db.session.add(skill)
-        db.session.commit()
-        return skill
+    return Skill(name='Guitar', description='Learning guitar basics')
 
 @pytest.fixture
-def sample_exercise(app, sample_skill):
+def sample_exercise():
     """Create a sample exercise for testing."""
-    with app.app_context():
-        exercise = Exercise(
-            skill_id=sample_skill.id,
-            name='C Major Scale',
-            description='Practice ascending and descending',
-            link='https://example.com/video'
-        )
-        db.session.add(exercise)
-        db.session.commit()
-        return exercise
+    return Exercise(
+        name='C Major Scale',
+        description='Practice ascending and descending',
+        link='https://example.com/video'
+    )
 
 class TestSkill:
     def test_skill_creation(self, app):
@@ -62,6 +54,10 @@ class TestSkill:
     def test_get_due_exercises_count(self, app, sample_skill):
         """Test counting due exercises."""
         with app.app_context():
+            # Add skill to session first
+            db.session.add(sample_skill)
+            db.session.commit()
+            
             # Create a due exercise
             due_exercise = Exercise(
                 skill_id=sample_skill.id,
@@ -77,18 +73,40 @@ class TestSkill:
     def test_get_new_exercises_count(self, app, sample_skill, sample_exercise):
         """Test counting new exercises."""
         with app.app_context():
+            # Add skill to session first
+            db.session.add(sample_skill)
+            db.session.commit()
+            
+            # Add exercise with skill_id
+            sample_exercise.skill_id = sample_skill.id
+            db.session.add(sample_exercise)
+            db.session.commit()
+            
             # sample_exercise is new (no due_date)
             assert sample_skill.get_new_exercises_count() == 1
 
     def test_get_total_exercises_count(self, app, sample_skill, sample_exercise):
         """Test counting total exercises."""
         with app.app_context():
+            # Add skill to session first
+            db.session.add(sample_skill)
+            db.session.commit()
+            
+            # Add exercise with skill_id
+            sample_exercise.skill_id = sample_skill.id
+            db.session.add(sample_exercise)
+            db.session.commit()
+            
             assert sample_skill.get_total_exercises_count() == 1
 
 class TestExercise:
     def test_exercise_creation(self, app, sample_skill):
         """Test creating an exercise."""
         with app.app_context():
+            # Add skill to session first
+            db.session.add(sample_skill)
+            db.session.commit()
+            
             exercise = Exercise(
                 skill_id=sample_skill.id,
                 name='Barre Chord F',
@@ -149,7 +167,7 @@ class TestExercise:
             # Review as medium difficulty
             sample_exercise.update_after_review('medium')
             
-            assert sample_exercise.interval_days == 1
+            assert sample_exercise.interval_days == SpacedRepetitionConfig.INITIAL_INTERVAL
             assert sample_exercise.times_reviewed == 1
             assert sample_exercise.last_reviewed is not None
             assert sample_exercise.due_date is not None
@@ -166,7 +184,8 @@ class TestExercise:
             # Review as hard
             sample_exercise.update_after_review('hard')
             
-            assert sample_exercise.interval_days == 1  # 2 * 0.7 = 1.4, rounded down to 1
+            expected_interval = max(SpacedRepetitionConfig.MIN_INTERVAL, int(2 * SpacedRepetitionConfig.HARD_FACTOR))
+            assert sample_exercise.interval_days == expected_interval
             assert sample_exercise.times_reviewed == 2
 
     def test_update_after_review_easy(self, app, sample_exercise):
@@ -180,7 +199,8 @@ class TestExercise:
             # Review as easy
             sample_exercise.update_after_review('easy')
             
-            assert sample_exercise.interval_days == 3  # 3 * 1.3 = 3.9, rounded down to 3
+            expected_interval = min(SpacedRepetitionConfig.MAX_INTERVAL, int(3 * SpacedRepetitionConfig.EASY_FACTOR))
+            assert sample_exercise.interval_days == expected_interval
 
     def test_update_after_review_reset(self, app, sample_exercise):
         """Test resetting exercise."""
@@ -193,12 +213,16 @@ class TestExercise:
             # Reset
             sample_exercise.update_after_review('reset')
             
-            assert sample_exercise.interval_days == 1
+            assert sample_exercise.interval_days == SpacedRepetitionConfig.RESET_INTERVAL
 
 class TestReviewSession:
     def test_review_session_creation(self, app, sample_skill):
         """Test creating a review session."""
         with app.app_context():
+            # Add skill to session first
+            db.session.add(sample_skill)
+            db.session.commit()
+            
             session = ReviewSession(skill_id=sample_skill.id)
             db.session.add(session)
             db.session.commit()
@@ -211,6 +235,10 @@ class TestReviewSession:
     def test_review_session_repr(self, app, sample_skill):
         """Test review session string representation."""
         with app.app_context():
+            # Add skill to session first
+            db.session.add(sample_skill)
+            db.session.commit()
+            
             session = ReviewSession(skill_id=sample_skill.id)
             db.session.add(session)
             db.session.commit()
@@ -221,6 +249,10 @@ class TestReviewSession:
     def test_is_completed(self, app, sample_skill):
         """Test checking if session is completed."""
         with app.app_context():
+            # Add skill to session first
+            db.session.add(sample_skill)
+            db.session.commit()
+            
             session = ReviewSession(skill_id=sample_skill.id)
             db.session.add(session)
             db.session.commit()
@@ -235,6 +267,10 @@ class TestReviewSession:
     def test_complete_session(self, app, sample_skill):
         """Test completing a session."""
         with app.app_context():
+            # Add skill to session first
+            db.session.add(sample_skill)
+            db.session.commit()
+            
             session = ReviewSession(skill_id=sample_skill.id)
             db.session.add(session)
             db.session.commit()
@@ -248,9 +284,52 @@ class TestReviewSession:
     def test_get_duration_minutes(self, app, sample_skill):
         """Test getting session duration in minutes."""
         with app.app_context():
+            # Add skill to session first
+            db.session.add(sample_skill)
+            db.session.commit()
+            
             session = ReviewSession(skill_id=sample_skill.id)
             session.session_duration = 120  # 2 minutes
             db.session.add(session)
             db.session.commit()
             
             assert session.get_duration_minutes() == 2.0
+
+class TestSpacedRepetitionConfig:
+    def test_config_values(self):
+        """Test that configuration values are accessible and correct."""
+        config = SpacedRepetitionConfig
+        
+        # Test default values
+        assert config.HARD_FACTOR == 0.7
+        assert config.EASY_FACTOR == 1.3
+        assert config.RESET_INTERVAL == 1
+        assert config.INITIAL_INTERVAL == 1
+        assert config.MIN_INTERVAL == 1
+        assert config.MAX_INTERVAL == 365
+    
+    def test_get_factor_display(self):
+        """Test factor display strings."""
+        config = SpacedRepetitionConfig
+        
+        assert config.get_factor_display('hard') == '×0.7'
+        assert config.get_factor_display('easy') == '×1.3'
+        assert config.get_factor_display('reset') == '1d'
+        assert config.get_factor_display('medium') == 'same interval'
+        assert config.get_factor_display('unknown') == 'unknown'
+    
+    def test_get_all_factors(self):
+        """Test getting all factors as dictionary."""
+        config = SpacedRepetitionConfig
+        factors = config.get_all_factors()
+        
+        expected = {
+            'hard': 0.7,
+            'easy': 1.3,
+            'reset': 1,
+            'initial': 1,
+            'min': 1,
+            'max': 365
+        }
+        
+        assert factors == expected

@@ -1,5 +1,6 @@
 from datetime import datetime, timedelta
 from app import db
+from app.spaced_repetition_config import SpacedRepetitionConfig
 
 class Exercise(db.Model):
     __tablename__ = 'exercises'
@@ -40,25 +41,31 @@ class Exercise(db.Model):
     def update_after_review(self, difficulty):
         """Update exercise after review based on difficulty"""
         now = datetime.utcnow()
+        config = SpacedRepetitionConfig
         
-        # If this is a new exercise, start with 1 day interval
+        # If this is a new exercise, start with initial interval
         if self.is_new():
-            self.interval_days = 1
+            self.interval_days = config.INITIAL_INTERVAL
         else:
             # Adjust interval based on difficulty
             if difficulty == 'reset':
-                self.interval_days = 1
+                self.interval_days = config.RESET_INTERVAL
             elif difficulty == 'hard':
-                self.interval_days = max(1, int(self.interval_days * 0.7))
+                new_interval = int(self.interval_days * config.HARD_FACTOR)
+                self.interval_days = max(config.MIN_INTERVAL, new_interval)
             elif difficulty == 'medium':
-                # Keep same interval
-                pass
+                # Keep same interval (but ensure it's within bounds)
+                self.interval_days = max(config.MIN_INTERVAL, min(config.MAX_INTERVAL, self.interval_days))
             elif difficulty == 'easy':
-                self.interval_days = int(self.interval_days * 1.3)
+                new_interval = int(self.interval_days * config.EASY_FACTOR)
+                self.interval_days = min(config.MAX_INTERVAL, new_interval)
+        
+        # Ensure interval is always within bounds
+        self.interval_days = max(config.MIN_INTERVAL, min(config.MAX_INTERVAL, self.interval_days))
         
         # Update tracking fields
         self.last_reviewed = now
-        self.times_reviewed += 1
+        self.times_reviewed = (self.times_reviewed or 0) + 1
         self.due_date = now + timedelta(days=self.interval_days)
         
         db.session.commit()

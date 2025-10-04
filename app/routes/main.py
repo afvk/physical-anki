@@ -1,6 +1,7 @@
 from flask import Blueprint, render_template, redirect, url_for, flash, request, session
 from app import db
 from app.models import Skill, Exercise, ReviewSession
+from app.spaced_repetition_config import SpacedRepetitionConfig
 from datetime import datetime
 
 main_bp = Blueprint('main', __name__)
@@ -91,7 +92,8 @@ def review_exercise():
     
     return render_template('review.html', 
                          exercise=exercise, 
-                         progress=progress)
+                         progress=progress,
+                         sr_config=SpacedRepetitionConfig.get_all_factors())
 
 @main_bp.route('/review/answer/<difficulty>')
 def answer_exercise(difficulty):
