@@ -9,8 +9,8 @@ class SpacedRepetitionConfig:
     """Configuration for spaced repetition algorithm"""
     
     # Difficulty multipliers - these affect how intervals change based on performance
-    HARD_FACTOR = 0.7       # Multiply interval by this when exercise is hard (more frequent reviews)
-    EASY_FACTOR = 1.3       # Multiply interval by this when exercise is easy (less frequent reviews)
+    HARD_FACTOR = 0.4       # Multiply interval by this when exercise is hard (more frequent reviews)
+    EASY_FACTOR = 1.7       # Multiply interval by this when exercise is easy (less frequent reviews)
     
     # Interval settings (in days)
     RESET_INTERVAL = 1      # Interval to use when resetting an exercise
