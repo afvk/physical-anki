@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+
+{% block title %}{{ action }} Exercise - {{ skill.name }} - Exercise App{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0">
+                    <i class="bi bi-{{ 'plus-circle' if not exercise else 'pencil' }}"></i>
+                    {{ action }} Exercise for {{ skill.name }}
+                </h4>
+            </div>
+            
+            <div class="card-body">
+                <form method="POST" 
+                      action="{{ url_for('exercises.create_exercise', skill_id=skill.id) if not exercise else url_for('exercises.update_exercise', exercise_id=exercise.id) }}"
+                      class="needs-validation" novalidate>
+                    
+                    <div class="form-floating mb-3">
+                        <input type="text" 
+                               class="form-control" 
+                               id="name" 
+                               name="name" 
+                               value="{{ exercise.name if exercise else '' }}"
+                               placeholder="Exercise name"
+                               required
+                               maxlength="200">
+                        <label for="name">Exercise Name *</label>
+                        <div class="invalid-feedback">
+                            Please provide an exercise name.
+                        </div>
+                    </div>
+                    
+                    <div class="form-floating mb-3">
+                        <textarea class="form-control" 
+                                  id="description" 
+                                  name="description" 
+                                  placeholder="Description"
+                                  style="height: 120px">{{ exercise.description if exercise else '' }}</textarea>
+                        <label for="description">Description (optional)</label>
+                        <div class="form-text">
+                            Describe what this exercise involves, key points to remember, or specific techniques to focus on.
+                        </div>
+                    </div>
+                    
+                    <div class="form-floating mb-4">
+                        <input type="url" 
+                               class="form-control" 
+                               id="link" 
+                               name="link" 
+                               value="{{ exercise.link if exercise else '' }}"
+                               placeholder="https://example.com/video"
+                               maxlength="500">
+                        <label for="link">Reference Link (optional)</label>
+                        <div class="form-text">
+                            Link to a video tutorial, article, or other reference material. This will open in a new tab during review.
+                        </div>
+                    </div>
+                    
+                    {% if exercise and not exercise.is_new() %}
+                        <!-- Show current progress for existing exercises -->
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle"></i>
+                            <strong>Current Progress:</strong>
+                            <ul class="mb-0 mt-2">
+                                <li>Reviewed {{ exercise.times_reviewed }} time{{ 's' if exercise.times_reviewed != 1 else '' }}</li>
+                                <li>Current interval: {{ exercise.interval_days }} day{{ 's' if exercise.interval_days != 1 else '' }}</li>
+                                {% if exercise.due_date %}
+                                    <li>
+                                        {% if exercise.is_due() %}
+                                            <span class="text-warning">Due {{ exercise.days_overdue() }} day{{ 's' if exercise.days_overdue() != 1 else '' }} ago</span>
+                                        {% else %}
+                                            Next review: {{ exercise.due_date.strftime('%Y-%m-%d') }}
+                                        {% endif %}
+                                    </li>
+                                {% endif %}
+                            </ul>
+                        </div>
+                    {% endif %}
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('exercises.list_exercises', skill_id=skill.id) }}" 
+                           class="btn btn-outline-secondary">
+                            <i class="bi bi-x-circle"></i> Cancel
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-{{ 'plus-circle' if not exercise else 'check-circle' }}"></i>
+                            {{ action }} Exercise
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Help Text -->
+        <div class="alert alert-info mt-4">
+            <i class="bi bi-lightbulb"></i>
+            <strong>Tips for creating effective exercises:</strong>
+            <ul class="mb-0 mt-2">
+                <li><strong>Be specific:</strong> "Practice C major scale ascending and descending" vs "Practice scales"</li>
+                <li><strong>Include key details:</strong> Tempo, technique focus, common mistakes to avoid</li>
+                <li><strong>Add reference links:</strong> YouTube tutorials, sheet music, or instructional articles</li>
+                <li><strong>Break down complex skills:</strong> Create separate exercises for different aspects</li>
+            </ul>
+        </div>
+        
+        <!-- Examples -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="bi bi-lightbulb"></i> Example Exercises</h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6 class="text-primary">Guitar:</h6>
+                        <ul class="small">
+                            <li>"Barre chord F major - clean transitions"</li>
+                            <li>"Fingerpicking pattern Travis picking"</li>
+                            <li>"Pentatonic scale position 1 - 120 BPM"</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="text-primary">Dancing:</h6>
+                        <ul class="small">
+                            <li>"Salsa basic step with proper timing"</li>
+                            <li>"Hip hop isolation - chest pops"</li>
+                            <li>"Waltz box step with partner frame"</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

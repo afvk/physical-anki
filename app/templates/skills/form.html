@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}{{ action }} Skill - Exercise App{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0">
+                    <i class="bi bi-{{ 'plus-circle' if not skill else 'pencil' }}"></i>
+                    {{ action }} Skill
+                </h4>
+            </div>
+            
+            <div class="card-body">
+                <form method="POST" 
+                      action="{{ url_for('skills.create_skill') if not skill else url_for('skills.update_skill', skill_id=skill.id) }}"
+                      class="needs-validation" novalidate>
+                    
+                    <div class="form-floating mb-3">
+                        <input type="text" 
+                               class="form-control" 
+                               id="name" 
+                               name="name" 
+                               value="{{ skill.name if skill else '' }}"
+                               placeholder="Skill name"
+                               required
+                               maxlength="100">
+                        <label for="name">Skill Name *</label>
+                        <div class="invalid-feedback">
+                            Please provide a skill name.
+                        </div>
+                    </div>
+                    
+                    <div class="form-floating mb-4">
+                        <textarea class="form-control" 
+                                  id="description" 
+                                  name="description" 
+                                  placeholder="Description"
+                                  style="height: 120px">{{ skill.description if skill else '' }}</textarea>
+                        <label for="description">Description (optional)</label>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('main.skill_detail', skill_id=skill.id) if skill else url_for('main.index') }}" 
+                           class="btn btn-outline-secondary">
+                            <i class="bi bi-x-circle"></i> Cancel
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-{{ 'plus-circle' if not skill else 'check-circle' }}"></i>
+                            {{ action }} Skill
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Help Text -->
+        <div class="alert alert-info mt-4">
+            <i class="bi bi-info-circle"></i>
+            <strong>Tips:</strong>
+            <ul class="mb-0 mt-2">
+                <li>Choose a clear, descriptive name for your skill (e.g., "Guitar", "Salsa Dancing", "Piano")</li>
+                <li>The description can include details about what this skill covers</li>
+                <li>You can always edit these details later</li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

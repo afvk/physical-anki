@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}Delete {{ skill.name }} - Exercise App{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card border-danger">
+            <div class="card-header bg-danger text-white">
+                <h4 class="mb-0">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    Confirm Deletion
+                </h4>
+            </div>
+            
+            <div class="card-body">
+                <div class="alert alert-warning">
+                    <i class="bi bi-exclamation-triangle-fill"></i>
+                    <strong>Warning:</strong> This action cannot be undone!
+                </div>
+                
+                <p class="mb-3">
+                    Are you sure you want to delete the skill <strong>"{{ skill.name }}"</strong>?
+                </p>
+                
+                {% if exercise_count > 0 %}
+                    <div class="alert alert-danger">
+                        <i class="bi bi-exclamation-circle-fill"></i>
+                        <strong>This will also delete {{ exercise_count }} exercise{{ 's' if exercise_count != 1 else '' }}!</strong>
+                        <br>All progress and review history for these exercises will be permanently lost.
+                    </div>
+                {% endif %}
+                
+                <div class="card bg-light">
+                    <div class="card-body">
+                        <h6 class="card-title">{{ skill.name }}</h6>
+                        {% if skill.description %}
+                            <p class="card-text text-muted">{{ skill.description }}</p>
+                        {% endif %}
+                        <div class="row text-center">
+                            <div class="col-4">
+                                <small class="text-muted">Total Exercises</small>
+                                <div class="fw-bold">{{ exercise_count }}</div>
+                            </div>
+                            <div class="col-4">
+                                <small class="text-muted">Due</small>
+                                <div class="fw-bold">{{ skill.get_due_exercises_count() }}</div>
+                            </div>
+                            <div class="col-4">
+                                <small class="text-muted">New</small>
+                                <div class="fw-bold">{{ skill.get_new_exercises_count() }}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card-footer bg-transparent">
+                <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                    <a href="{{ url_for('main.skill_detail', skill_id=skill.id) }}" 
+                       class="btn btn-outline-secondary">
+                        <i class="bi bi-x-circle"></i> Cancel
+                    </a>
+                    <form method="POST" 
+                          action="{{ url_for('skills.delete_skill', skill_id=skill.id) }}" 
+                          class="d-inline">
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-trash"></i> 
+                            Delete Skill{% if exercise_count > 0 %} & {{ exercise_count }} Exercise{{ 's' if exercise_count != 1 else '' }}{% endif %}
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Alternative Actions -->
+        <div class="alert alert-info mt-4">
+            <i class="bi bi-lightbulb"></i>
+            <strong>Alternative:</strong> Instead of deleting, you could:
+            <ul class="mb-0 mt-2">
+                <li><a href="{{ url_for('skills.edit_skill', skill_id=skill.id) }}">Edit the skill</a> to change its name or description</li>
+                {% if exercise_count > 0 %}
+                    <li><a href="{{ url_for('exercises.list_exercises', skill_id=skill.id) }}">Manage exercises</a> to remove specific exercises instead</li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

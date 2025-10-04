@@ -1,0 +1,197 @@
+/* Custom styles for Exercise App */
+
+/* Skill Cards */
+.skill-card {
+    transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+    border: none;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.skill-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+}
+
+/* Stat Boxes */
+.stat-box {
+    padding: 10px;
+    border-radius: 8px;
+    background-color: #f8f9fa;
+}
+
+.stat-box.due {
+    background-color: #fff3cd;
+    border: 1px solid #ffeaa7;
+}
+
+.stat-box.new {
+    background-color: #d1ecf1;
+    border: 1px solid #bee5eb;
+}
+
+.stat-box.total {
+    background-color: #e2e3e5;
+    border: 1px solid #d6d8db;
+}
+
+.stat-number {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: #495057;
+}
+
+.stat-label {
+    font-size: 0.8rem;
+    color: #6c757d;
+    text-transform: uppercase;
+}
+
+/* Stat Cards */
+.stat-card {
+    border: none;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.stat-card.due {
+    border-left: 4px solid #dc3545;
+}
+
+.stat-card.new {
+    border-left: 4px solid #17a2b8;
+}
+
+.stat-card.total {
+    border-left: 4px solid #6c757d;
+}
+
+.stat-card.ready {
+    border-left: 4px solid #28a745;
+}
+
+/* Exercise Card */
+.exercise-card {
+    border: none;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+.exercise-description {
+    font-size: 1.1rem;
+    line-height: 1.6;
+}
+
+/* Answer Buttons */
+.answer-btn {
+    height: auto;
+    padding: 1rem;
+    text-align: center;
+    position: relative;
+    transition: all 0.2s ease-in-out;
+}
+
+.answer-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+}
+
+.answer-btn .btn-title {
+    display: block;
+    font-size: 1.1rem;
+    font-weight: bold;
+    margin-bottom: 0.25rem;
+}
+
+.answer-btn .btn-subtitle {
+    display: block;
+    font-size: 0.85rem;
+    opacity: 0.8;
+}
+
+/* Mobile optimizations */
+@media (max-width: 768px) {
+    .answer-btn {
+        margin-bottom: 0.5rem;
+    }
+    
+    .stat-card {
+        margin-bottom: 1rem;
+    }
+    
+    .exercise-card .card-header h4 {
+        font-size: 1.2rem;
+    }
+}
+
+/* Form styles */
+.form-floating {
+    margin-bottom: 1rem;
+}
+
+/* Progress bar */
+.progress {
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.progress-bar {
+    transition: width 0.3s ease;
+}
+
+/* Alert customizations */
+.alert {
+    border: none;
+    border-radius: 10px;
+}
+
+/* Button customizations */
+.btn {
+    border-radius: 8px;
+    font-weight: 500;
+}
+
+.btn-lg {
+    padding: 0.75rem 1.5rem;
+}
+
+/* Card customizations */
+.card {
+    border: none;
+    border-radius: 12px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.card-header {
+    border-radius: 12px 12px 0 0 !important;
+    border-bottom: none;
+}
+
+/* Navigation */
+.navbar-brand {
+    font-weight: bold;
+    font-size: 1.3rem;
+}
+
+/* Footer */
+footer {
+    margin-top: auto;
+}
+
+/* Utility classes */
+.text-truncate-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* Loading states */
+.btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Focus states for accessibility */
+.btn:focus,
+.form-control:focus,
+.form-select:focus {
+    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+}

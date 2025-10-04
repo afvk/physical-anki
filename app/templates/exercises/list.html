@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+
+{% block title %}{{ skill.name }} Exercises - Exercise App{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h1>
+                    <i class="bi bi-list-ul"></i> {{ skill.name }} Exercises
+                </h1>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">Home</a></li>
+                        <li class="breadcrumb-item"><a href="{{ url_for('main.skill_detail', skill_id=skill.id) }}">{{ skill.name }}</a></li>
+                        <li class="breadcrumb-item active">Exercises</li>
+                    </ol>
+                </nav>
+            </div>
+            <a href="{{ url_for('exercises.new_exercise', skill_id=skill.id) }}" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> Add Exercise
+            </a>
+        </div>
+
+        <!-- Stats Summary -->
+        <div class="row mb-4">
+            <div class="col-md-3 col-6 mb-2">
+                <div class="card text-center stat-card total">
+                    <div class="card-body py-3">
+                        <h4 class="card-title mb-1">{{ exercises|length }}</h4>
+                        <p class="card-text mb-0">Total</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6 mb-2">
+                <div class="card text-center stat-card due">
+                    <div class="card-body py-3">
+                        <h4 class="card-title mb-1">{{ exercises|selectattr('is_due')|list|length }}</h4>
+                        <p class="card-text mb-0">Due</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6 mb-2">
+                <div class="card text-center stat-card new">
+                    <div class="card-body py-3">
+                        <h4 class="card-title mb-1">{{ exercises|selectattr('is_new')|list|length }}</h4>
+                        <p class="card-text mb-0">New</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6 mb-2">
+                <div class="card text-center stat-card ready">
+                    <div class="card-body py-3">
+                        <h4 class="card-title mb-1">{{ (exercises|selectattr('is_due')|list|length) + (exercises|selectattr('is_new')|list|length) }}</h4>
+                        <p class="card-text mb-0">Ready</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {% if exercises %}
+            <!-- Exercises List -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">All Exercises</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Exercise</th>
+                                    <th class="d-none d-md-table-cell">Status</th>
+                                    <th class="d-none d-lg-table-cell">Interval</th>
+                                    <th class="d-none d-lg-table-cell">Reviewed</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for exercise in exercises %}
+                                    <tr>
+                                        <td>
+                                            <div>
+                                                <strong>{{ exercise.name }}</strong>
+                                                {% if exercise.is_new() %}
+                                                    <span class="badge bg-info ms-2">New</span>
+                                                {% elif exercise.is_due() %}
+                                                    <span class="badge bg-warning text-dark ms-2">
+                                                        Due {{ exercise.days_overdue() }}d ago
+                                                    </span>
+                                                {% else %}
+                                                    <span class="badge bg-success ms-2">Up to date</span>
+                                                {% endif %}
+                                                
+                                                {% if exercise.description %}
+                                                    <br><small class="text-muted">{{ exercise.description[:100] }}{% if exercise.description|length > 100 %}...{% endif %}</small>
+                                                {% endif %}
+                                                
+                                                {% if exercise.link %}
+                                                    <br><a href="{{ exercise.link }}" target="_blank" class="small">
+                                                        <i class="bi bi-link-45deg"></i> Reference Link
+                                                    </a>
+                                                {% endif %}
+                                            </div>
+                                        </td>
+                                        <td class="d-none d-md-table-cell">
+                                            {% if exercise.is_new() %}
+                                                <span class="text-info">New</span>
+                                            {% elif exercise.is_due() %}
+                                                <span class="text-warning">{{ exercise.days_overdue() }} days overdue</span>
+                                            {% else %}
+                                                <span class="text-success">Current</span>
+                                            {% endif %}
+                                        </td>
+                                        <td class="d-none d-lg-table-cell">
+                                            {% if exercise.interval_days %}
+                                                {{ exercise.interval_days }} day{{ 's' if exercise.interval_days != 1 else '' }}
+                                            {% else %}
+                                                <span class="text-muted">—</span>
+                                            {% endif %}
+                                        </td>
+                                        <td class="d-none d-lg-table-cell">
+                                            {{ exercise.times_reviewed }} time{{ 's' if exercise.times_reviewed != 1 else '' }}
+                                        </td>
+                                        <td>
+                                            <div class="btn-group btn-group-sm" role="group">
+                                                <a href="{{ url_for('exercises.edit_exercise', exercise_id=exercise.id) }}" 
+                                                   class="btn btn-outline-primary" title="Edit">
+                                                    <i class="bi bi-pencil"></i>
+                                                </a>
+                                                <a href="{{ url_for('exercises.confirm_delete_exercise', exercise_id=exercise.id) }}" 
+                                                   class="btn btn-outline-danger" title="Delete">
+                                                    <i class="bi bi-trash"></i>
+                                                </a>
+                                                {% if not exercise.is_new() %}
+                                                    <form method="POST" 
+                                                          action="{{ url_for('exercises.reset_exercise', exercise_id=exercise.id) }}" 
+                                                          class="d-inline">
+                                                        <button type="submit" 
+                                                                class="btn btn-outline-warning" 
+                                                                title="Reset Progress"
+                                                                data-confirm-delete="Are you sure you want to reset this exercise's progress?">
+                                                            <i class="bi bi-arrow-clockwise"></i>
+                                                        </button>
+                                                    </form>
+                                                {% endif %}
+                                            </div>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <!-- Empty State -->
+            <div class="text-center py-5">
+                <i class="bi bi-journal-text display-1 text-muted"></i>
+                <h3 class="mt-3 text-muted">No Exercises Yet</h3>
+                <p class="text-muted">Add your first exercise to start practicing {{ skill.name }}!</p>
+                <a href="{{ url_for('exercises.new_exercise', skill_id=skill.id) }}" class="btn btn-primary btn-lg">
+                    <i class="bi bi-plus-circle"></i> Add Your First Exercise
+                </a>
+            </div>
+        {% endif %}
+
+        <!-- Quick Actions -->
+        <div class="row mt-4">
+            <div class="col-md-6 mb-2">
+                <a href="{{ url_for('main.skill_detail', skill_id=skill.id) }}" class="btn btn-outline-secondary w-100">
+                    <i class="bi bi-arrow-left"></i> Back to {{ skill.name }}
+                </a>
+            </div>
+            <div class="col-md-6 mb-2">
+                {% if (exercises|selectattr('is_due')|list|length) + (exercises|selectattr('is_new')|list|length) > 0 %}
+                    <a href="{{ url_for('main.start_review_session', skill_id=skill.id) }}" class="btn btn-success w-100">
+                        <i class="bi bi-play-circle"></i> Start Review Session
+                    </a>
+                {% else %}
+                    <button class="btn btn-success w-100" disabled>
+                        <i class="bi bi-check-circle"></i> All Caught Up!
+                    </button>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
