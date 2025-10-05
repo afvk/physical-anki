@@ -18,10 +18,6 @@ class SpacedRepetitionConfig:
     MIN_INTERVAL = 1        # Minimum interval (prevents going below 1 day)
     MAX_INTERVAL = 365      # Maximum interval (prevents extremely long gaps)
     
-    # Advanced settings for future enhancements
-    OVERDUE_PENALTY = 0.9   # Additional reduction for overdue exercises (not yet implemented)
-    NEW_EXERCISE_BONUS = 1.0  # Multiplier for first-time exercises (not yet implemented)
-    
     @classmethod
     def get_factor_display(cls, difficulty):
         """Get display string for difficulty factor (used in templates)"""
