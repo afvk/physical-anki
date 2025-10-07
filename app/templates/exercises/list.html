@@ -29,7 +29,7 @@
             <div class="col-md-3 col-6 mb-2">
                 <div class="card text-center stat-card total">
                     <div class="card-body py-3">
-                        <h4 class="card-title mb-1">{{ exercises|length }}</h4>
+                        <h4 class="card-title mb-1">{{ total_count }}</h4>
                         <p class="card-text mb-0">Total</p>
                     </div>
                 </div>
@@ -37,7 +37,7 @@
             <div class="col-md-3 col-6 mb-2">
                 <div class="card text-center stat-card due">
                     <div class="card-body py-3">
-                        <h4 class="card-title mb-1">{{ exercises|selectattr('is_due')|list|length }}</h4>
+                        <h4 class="card-title mb-1">{{ due_count }}</h4>
                         <p class="card-text mb-0">Due</p>
                     </div>
                 </div>
@@ -45,7 +45,7 @@
             <div class="col-md-3 col-6 mb-2">
                 <div class="card text-center stat-card new">
                     <div class="card-body py-3">
-                        <h4 class="card-title mb-1">{{ exercises|selectattr('is_new')|list|length }}</h4>
+                        <h4 class="card-title mb-1">{{ new_count }}</h4>
                         <p class="card-text mb-0">New</p>
                     </div>
                 </div>
@@ -53,7 +53,7 @@
             <div class="col-md-3 col-6 mb-2">
                 <div class="card text-center stat-card ready">
                     <div class="card-body py-3">
-                        <h4 class="card-title mb-1">{{ (exercises|selectattr('is_due')|list|length) + (exercises|selectattr('is_new')|list|length) }}</h4>
+                        <h4 class="card-title mb-1">{{ ready_count }}</h4>
                         <p class="card-text mb-0">Ready</p>
                     </div>
                 </div>
@@ -175,7 +175,7 @@
                 </a>
             </div>
             <div class="col-md-6 mb-2">
-                {% if (exercises|selectattr('is_due')|list|length) + (exercises|selectattr('is_new')|list|length) > 0 %}
+                {% if ready_count > 0 %}
                     <a href="{{ url_for('main.start_review_session', skill_id=skill.id) }}" class="btn btn-success w-100">
                         <i class="bi bi-play-circle"></i> Start Review Session
                     </a>

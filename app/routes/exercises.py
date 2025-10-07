@@ -9,7 +9,19 @@ def list_exercises(skill_id):
     """List all exercises for a skill"""
     skill = Skill.query.get_or_404(skill_id)
     exercises = Exercise.query.filter_by(skill_id=skill_id).order_by(Exercise.created_at.desc()).all()
-    return render_template('exercises/list.html', skill=skill, exercises=exercises)
+    
+    total_count = len(exercises)
+    due_count = sum(1 for ex in exercises if ex.is_due())
+    new_count = sum(1 for ex in exercises if ex.is_new())
+    ready_count = due_count + new_count
+    
+    return render_template('exercises/list.html', 
+                         skill=skill, 
+                         exercises=exercises,
+                         total_count=total_count,
+                         due_count=due_count,
+                         new_count=new_count,
+                         ready_count=ready_count)
 
 @exercises_bp.route('/skill/<int:skill_id>/new')
 def new_exercise(skill_id):
